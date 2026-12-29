@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<title>Харчування</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon_192.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;background:#fff;color:#1c1c1c;font:17px/1.5 system-ui,sans-serif;text-align:center}
+img{width:112px;height:112px}h1{margin:0;font-size:26px}p{margin:0;max-width:320px;color:#555}
+a{display:block;padding:14px 28px;border-radius:12px;background:#4C8C1F;color:#fff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<img src="icon_192.png" alt="">
+<h1>Харчування</h1>
+<a href="https://claude.ai/artifact/3J5j3FGD2u3P5dGApjbc7U">Открыть</a>
+<p id="how">Чтобы установить: меню Chrome (три точки), "Add to Home screen", затем "Install".</p>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// С иконки на экране сразу открываем артефакт. После возврата "Назад" остаётся кнопка, повторно сам он не открывается.
+const app = matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('go');
+if (app) {
+  document.getElementById('how').remove();
+  let done = false; try { done = sessionStorage.getItem('opened') === '1'; sessionStorage.setItem('opened', '1'); } catch (e) { /* без памяти вкладки просто откроем */ }
+  if (!done) location.href = document.querySelector('a').href;
+}
+</script>
+</body>
+</html>
