@@ -20,6 +20,7 @@ a{display:block;padding:14px 28px;border-radius:12px;background:#C2307E;color:#f
 <a href="https://claude.ai/artifact/2LCmpJfmkqfGi2bcrkZK7S">Открыть</a>
 <p id="how">Чтобы установить: меню Chrome (три точки), "Add to Home screen", затем "Install".</p>
 <script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // С иконки на экране сразу открываем артефакт. После возврата "Назад" остаётся кнопка, повторно сам он не открывается.
 const app = matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('go');
 if (app) {
