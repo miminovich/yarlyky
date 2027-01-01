@@ -12,21 +12,36 @@
 body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;background:#fff;color:#1c1c1c;font:17px/1.5 system-ui,sans-serif;text-align:center}
 img{width:112px;height:112px}h1{margin:0;font-size:26px}p{margin:0;max-width:320px;color:#555}
 a{display:block;padding:14px 28px;border-radius:12px;background:#6D4FE0;color:#fff;font-weight:600;text-decoration:none}
+button{padding:13px 28px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit;font:inherit;font-weight:600}[hidden]{display:none}
 </style>
 </head>
 <body>
 <img src="icon_192.png" alt="">
 <h1>Marathon OS</h1>
 <a href="https://claude.ai/artifact/181cbaL8NUMovD1o4PK7pX">Открыть</a>
-<p id="how">Чтобы установить: меню Chrome (три точки), "Add to Home screen", затем "Install".</p>
+<button id="inst" hidden>Установить</button>
+<p id="how" role="status">Проверяю, можно ли установить...</p>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // С иконки на экране сразу открываем артефакт. После возврата "Назад" остаётся кнопка, повторно сам он не открывается.
 const app = matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('go');
 if (app) {
-  document.getElementById('how').remove();
+  document.getElementById('how').remove(); document.getElementById('inst').remove();
   let done = false; try { done = sessionStorage.getItem('opened') === '1'; sessionStorage.setItem('opened', '1'); } catch (e) { /* без памяти вкладки просто откроем */ }
   if (!done) location.href = document.querySelector('a').href;
+} else {
+  // Кнопка запускает установку приложения, минуя пункт меню "Create shortcut".
+  const how = document.getElementById('how'), inst = document.getElementById('inst');
+  let ask = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; inst.hidden = false; how.textContent = 'Сначала удалите с экрана старый ярлык, если он есть.'; });
+  inst.onclick = async () => {
+    if (!ask) return;
+    const e = ask; ask = null; inst.hidden = true; e.prompt();
+    const { outcome } = await e.userChoice;
+    how.textContent = outcome === 'accepted' ? 'Устанавливаю. Не закрывайте Chrome, это занимает до минуты.' : 'Установка отменена. Обновите страницу, чтобы попробовать снова.';
+  };
+  addEventListener('appinstalled', () => { inst.hidden = true; how.textContent = 'Готово. Иконка появится на экране или в списке всех приложений.'; });
+  setTimeout(() => { if (inst.hidden && how.textContent.startsWith('Проверяю')) how.textContent = 'Chrome не предлагает установку. Либо приложение уже установлено, либо откройте страницу в обычной вкладке Chrome и обновите её.'; }, 8000);
 }
 </script>
 </body>
