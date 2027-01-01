@@ -6,22 +6,27 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1F1F1F">
 <title>Marathon OS</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon_192.png">
 <style>
 body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;background:#1F1F1F;color:#F2F2F2;font:17px/1.5 system-ui,sans-serif;text-align:center}
 img{width:112px;height:112px;border-radius:26px}h1{margin:0;font-size:26px}p{margin:0;max-width:320px;color:#BDBDBD}
 a{display:block;padding:14px 28px;border-radius:12px;background:#6D4FE0;color:#fff;font-weight:600;text-decoration:none}
-button{padding:13px 28px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit;font:inherit;font-weight:600}[hidden]{display:none}
+button{padding:13px 28px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit;font:inherit;font-weight:600}[hidden]{display:none}.alt{background:none;color:inherit;border:2px solid currentColor;padding:12px 24px}small{color:#8a8a8a}
 </style>
 </head>
 <body>
 <img src="icon_192.png" alt="">
 <h1>Marathon OS</h1>
 <a href="https://claude.ai/artifact/181cbaL8NUMovD1o4PK7pX">Открыть</a>
+<a id="cl" class="alt" href="#">Открыть в приложении Claude</a>
 <button id="inst" hidden>Установить</button>
 <p id="how" role="status">Проверяю, можно ли установить...</p>
+<small>Версия страницы 2</small>
 <script>
+// Android передаёт такую ссылку приложению Claude, а если его нет, открывает обычную.
+const web = document.querySelector('a').href;
+document.getElementById('cl').href = 'intent://' + web.slice(8) + '#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // С иконки на экране сразу открываем артефакт. После возврата "Назад" остаётся кнопка, повторно сам он не открывается.
 const app = matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('go');
