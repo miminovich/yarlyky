@@ -18,22 +18,29 @@ button{padding:13px 28px;border-radius:12px;border:2px solid currentColor;backgr
 <body>
 <img src="icon_192.png" alt="">
 <h1>Испанский</h1>
-<a href="https://claude.ai/artifact/FrXJrmpNoqJSUjPVwfWa5c">Открыть</a>
-<a id="cl" class="alt" href="#">Открыть в приложении Claude</a>
+<a id="go" href="https://claude.ai/artifact/FrXJrmpNoqJSUjPVwfWa5c">Открыть</a>
+<a id="alt" class="alt" href="#"></a>
 <button id="inst" hidden>Установить</button>
 <p id="how" role="status">Проверяю, можно ли установить...</p>
-<small>Версия страницы 2</small>
+<small>Версия страницы 3</small>
 <script>
-// Android передаёт такую ссылку приложению Claude, а если его нет, открывает обычную.
-const web = document.querySelector('a').href;
-document.getElementById('cl').href = 'intent://' + web.slice(8) + '#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+const CLAUDE = false; // true: иконка открывает артефакт в приложении Claude, false: в Chrome
+const $ = (i) => document.getElementById(i), web = $('go').href;
+// Такую ссылку Android передаёт приложению Claude, а если его нет, открывает обычную.
+const inApp = 'intent://' + web.slice(8) + '#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+$('go').href = CLAUDE ? inApp : web;
+$('alt').href = CLAUDE ? web : inApp;
+$('alt').textContent = CLAUDE ? 'Открыть в Chrome' : 'Открыть в приложении Claude';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-// С иконки на экране сразу открываем артефакт. После возврата "Назад" остаётся кнопка, повторно сам он не открывается.
 const app = matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('go');
 if (app) {
-  document.getElementById('how').remove(); document.getElementById('inst').remove();
+  $('inst').remove(); $('how').textContent = '';
   let done = false; try { done = sessionStorage.getItem('opened') === '1'; sessionStorage.setItem('opened', '1'); } catch (e) { /* без памяти вкладки просто откроем */ }
-  if (!done) location.href = document.querySelector('a').href;
+  const open = () => { location.href = $('go').href; if (CLAUDE) setTimeout(() => { if (!document.hidden) $('how').textContent = 'Если Claude не открылся сам, нажмите "Открыть".'; }, 2500); };
+  // В Chrome после "Назад" повторно не открываем. Для Claude страница остаётся в памяти, поэтому иконка должна открывать его снова.
+  if (!done || (CLAUDE && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward')) { if (CLAUDE) addEventListener('load', () => setTimeout(open, 50)); else open(); }
+  let left = 0;
+  if (CLAUDE) document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (left && Date.now() - left > 5000) open(); });
 } else {
   // Кнопка запускает установку приложения, минуя пункт меню "Create shortcut".
   const how = document.getElementById('how'), inst = document.getElementById('inst');
